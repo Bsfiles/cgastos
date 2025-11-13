@@ -42,8 +42,12 @@ const TransactionsPage: React.FC<TransactionsPageProps> = ({ transactions, addTr
   }, [transactions, filter, typeFilter]);
   
   const handleAddTransaction = async (newTransaction: Omit<Transaction, 'id'>) => {
-    await addTransaction(newTransaction);
-    setIsModalOpen(false);
+    try {
+      await addTransaction(newTransaction);
+      setIsModalOpen(false);
+    } catch (error) {
+      // Error is handled in addTransaction with alert
+    }
   };
   
   const handleDeleteTransaction = async (transactionId: number) => {

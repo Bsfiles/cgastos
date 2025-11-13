@@ -15,7 +15,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, on
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [purpose, setPurpose] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'dinheiro' | 'cartao' | 'transferencia'>('dinheiro');
+  const [payment_method, setPaymentMethod] = useState<'dinheiro' | 'cartao' | 'transferencia'>('dinheiro');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +29,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, on
       amount: parseFloat(amount),
       date: new Date(date).toISOString(),
       purpose,
-      paymentMethod,
+      paymentmethod: payment_method,
       reconciled: false,
     });
 
@@ -75,7 +75,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, on
 
              <div>
                 <label htmlFor="paymentMethod" className="block font-medium mb-1">Forma de Pagamento</label>
-                <select id="paymentMethod" value={paymentMethod} onChange={e => setPaymentMethod(e.target.value as any)} required className={inputBaseClasses}>
+                <select id="paymentMethod" value={payment_method} onChange={e => setPaymentMethod(e.target.value as any)} required className={inputBaseClasses}>
                   <option value="dinheiro">Dinheiro</option>
                   <option value="cartao">Cartão</option>
                   <option value="transferencia">Transferência</option>

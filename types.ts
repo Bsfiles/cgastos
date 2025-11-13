@@ -26,7 +26,7 @@ export interface Transaction {
   amount: number;
   date: string; // ISO 8601 format
   purpose: string;
-  paymentMethod: 'dinheiro' | 'cartao' | 'transferencia';
+  paymentmethod: 'dinheiro' | 'cartao' | 'transferencia';
   reconciled: boolean;
 }
 

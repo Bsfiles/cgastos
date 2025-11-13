@@ -90,18 +90,25 @@ const App: React.FC = () => {
   }, []);
 
   const addTransaction = useCallback(async (newTransaction: Omit<Transaction, 'id'>) => {
+    console.log('Adding transaction:', newTransaction);
     const { data, error } = await supabase
       .from('transactions')
       .insert([newTransaction])
       .select()
       .single();
-    
+
     if (error) {
       console.error('Error adding transaction:', error);
-      return;
+      alert('Erro ao adicionar transação: ' + error.message);
+      throw error;
     }
     if (data) {
-      setTransactions(prev => [...prev, data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+      console.log('Transaction added:', data);
+      setTransactions(prev => {
+        const newTransactions = [...prev, data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        console.log('Updated transactions:', newTransactions);
+        return newTransactions;
+      });
     }
   }, []);
 
@@ -136,18 +143,20 @@ const App: React.FC = () => {
   
   const addFile = useCallback(async (newFile: Omit<UploadedFile, 'id' | 'url' | 'storage_path'>, fileToUpload: File) => {
     const fileId = uuidv4();
-    const storagePath = `public/${newFile.path}/${fileId}-${fileToUpload.name}`;
-    
+    const storagePath = `${newFile.path}/${fileId}-${fileToUpload.name}`;
+
     const { error: uploadError } = await supabase.storage
         .from('receipts')
         .upload(storagePath, fileToUpload);
 
     if (uploadError) {
         console.error('Error uploading file:', uploadError);
+        alert('Erro ao fazer upload do arquivo: ' + uploadError.message);
         return;
     }
 
     const { data: { publicUrl } } = supabase.storage.from('receipts').getPublicUrl(storagePath);
+    console.log('File uploaded to:', storagePath, 'URL:', publicUrl);
 
     const fileToInsert = {
         id: fileId,
@@ -155,7 +164,7 @@ const App: React.FC = () => {
         url: publicUrl,
         storage_path: storagePath
     };
-    
+
     const { data, error: dbError } = await supabase
         .from('files')
         .insert([fileToInsert])
@@ -164,6 +173,7 @@ const App: React.FC = () => {
 
     if (dbError) {
         console.error('Error saving file metadata:', dbError);
+        alert('Erro ao salvar metadados do arquivo: ' + dbError.message);
     } else if (data) {
         setFiles(prev => [...prev, data]);
     }
